@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo de Mates</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>🎱 Bingo de Mates</h1>
+  <nav id="tabs">
+    <button data-tab="banco" class="on">1 · Banco de problemas</button>
+    <button data-tab="cartones">2 · Cartones</button>
+    <button data-tab="bombo">3 · Bombo</button>
+    <button data-tab="comprobar">4 · Comprobar</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ BANCO ============ -->
+<section id="tab-banco" class="tab on">
+  <div class="panel">
+    <div class="row">
+      <label>Banco:
+        <select id="bank-select"></select>
+      </label>
+      <label class="btn">Cargar otro JSON…
+        <input type="file" id="bank-file" accept=".json,application/json" hidden>
+      </label>
+    </div>
+    <p id="bank-desc" class="muted"></p>
+    <div class="row" id="filters"></div>
+    <p id="bank-stats"></p>
+    <div id="bank-warnings"></div>
+  </div>
+  <details class="panel">
+    <summary>Ver problemas del banco seleccionado</summary>
+    <table id="bank-table"><thead><tr><th>#</th><th>Nivel</th><th>Subtema</th><th>Enunciado</th><th>Solución</th></tr></thead><tbody></tbody></table>
+  </details>
+  <p class="muted">Siguiente paso: <a href="#" data-goto="cartones">configurar y generar los cartones →</a></p>
+</section>
+
+<!-- ============ CARTONES ============ -->
+<section id="tab-cartones" class="tab">
+  <div class="panel noprint">
+    <div class="row">
+      <label>Título <input id="cfg-titulo" value="Bingo de derivadas" size="26"></label>
+      <label>Filas <input id="cfg-rows" type="number" min="2" max="6" value="4"></label>
+      <label>Columnas <input id="cfg-cols" type="number" min="2" max="6" value="4"></label>
+      <label>Nº de cartones <input id="cfg-n" type="number" min="1" max="100" value="30"></label>
+      <label>Cartones por hoja
+        <select id="cfg-pp"><option>1</option><option selected>2</option><option>4</option></select>
+      </label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="cfg-only" checked> El bombo solo saca problemas que aparecen en algún cartón</label>
+    </div>
+    <div class="row">
+      <button class="primary" id="btn-gen">Generar partida y cartones</button>
+      <button id="btn-print-cards" disabled>🖨 Imprimir / guardar PDF</button>
+      <button id="btn-save-game" disabled>⬇ Guardar partida (.json)</button>
+      <label class="btn">⬆ Cargar partida…<input type="file" id="game-file" accept=".json,application/json" hidden></label>
+    </div>
+    <p id="gen-msg" class="muted"></p>
+  </div>
+  <div id="cards-area"></div>
+</section>
+
+<!-- ============ BOMBO ============ -->
+<section id="tab-bombo" class="tab">
+  <div id="bombo-empty" class="panel">Primero genera una partida en la pestaña «Cartones».</div>
+  <div id="bombo-main" hidden>
+    <div class="panel noprint">
+      <div class="row">
+        <button class="primary big" id="btn-draw">🎱 Sacar problema <small>(espacio)</small></button>
+        <button id="btn-reveal">👁 Mostrar solución</button>
+        <button id="btn-undo">↩ Deshacer último</button>
+        <button id="btn-reset">🔄 Reiniciar bombo</button>
+        <button id="btn-fs">⛶ Pantalla completa</button>
+        <span class="zoom">Tamaño <button id="z-minus">A−</button><button id="z-plus">A+</button></span>
+      </div>
+      <p id="bombo-count" class="muted"></p>
+    </div>
+    <div id="current" class="current panel"></div>
+    <div class="panel noprint">
+      <div class="row">
+        <h3>Problemas ya salidos</h3>
+        <label><input type="checkbox" id="hist-sol"> mostrar soluciones</label>
+        <button id="btn-print-key">🖨 Hoja del profesor (clave completa)</button>
+      </div>
+      <ol id="history" reversed></ol>
+    </div>
+    <div id="key-area"></div>
+  </div>
+</section>
+
+<!-- ============ COMPROBAR ============ -->
+<section id="tab-comprobar" class="tab">
+  <div id="check-empty" class="panel">Primero genera una partida en la pestaña «Cartones».</div>
+  <div id="check-main" hidden>
+    <div class="panel">
+      <div class="row">
+        <label>Código del cartón <input id="check-id" size="12" placeholder="p. ej. 07"></label>
+        <button class="primary" id="btn-check">Comprobar</button>
+      </div>
+      <p class="muted">Basta con el número del cartón (o el código completo). Comprueba si todas las soluciones de una fila (línea) o del cartón (bingo) ya han salido en el bombo y te enseña el nº de problema de cada una para contrastarlo con lo que anotó el alumno.</p>
+      <div id="check-result"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="measure" aria-hidden="true"></div>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="banks/banks.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
