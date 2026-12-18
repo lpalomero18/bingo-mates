@@ -244,6 +244,16 @@ $('#z-plus').onclick = () => { S.zoom = Math.min(4, S.zoom + 1); renderBombo(); 
 $('#z-minus').onclick = () => { S.zoom = Math.max(0, S.zoom - 1); renderBombo(); };
 $('#hist-sol').onchange = renderBombo;
 $('#btn-print-key').onclick = () => printArea('key');
+$('#btn-open-bombo').onclick = () => {
+  const w = window.open('bombo.html', 'bingoBombo', `popup,width=${screen.availWidth},height=${screen.availHeight},left=0,top=0`);
+  if (!w) alert('El navegador ha bloqueado la ventana emergente. Permítela para este sitio y vuelve a pulsar.');
+};
+// La ventana del bombo animado comparte la partida con esta página
+window.BingoHost = { getGame: () => S.game, save: () => saveGame(), refresh: () => { S.revealed = false; if ($('#tab-bombo').classList.contains('on')) renderBombo(); } };
+window.addEventListener('storage', e => { // por si el bombo se abre sin esta ventana como origen
+  if (e.key !== LS_KEY || !e.newValue) return;
+  try { const g = JSON.parse(e.newValue); if (g && g.v === 1) { S.game = g; S.cards = genCards(g); if ($('#tab-bombo').classList.contains('on')) renderBombo(); } } catch (err) { /* nada */ }
+});
 document.addEventListener('keydown', e => {
   if (e.code !== 'Space' || !$('#tab-bombo').classList.contains('on') || !S.game) return;
   if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) return;

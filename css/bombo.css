@@ -1,0 +1,77 @@
+:root{--pf:1;--gold:#f5c542}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef1ff;overflow:hidden;
+  background:
+   radial-gradient(1.5px 1.5px at 12% 22%,#fff8 50%,transparent 51%),
+   radial-gradient(1px 1px at 33% 71%,#fff7 50%,transparent 51%),
+   radial-gradient(1.5px 1.5px at 58% 14%,#fff8 50%,transparent 51%),
+   radial-gradient(1px 1px at 77% 63%,#fff7 50%,transparent 51%),
+   radial-gradient(1.5px 1.5px at 91% 30%,#fff8 50%,transparent 51%),
+   radial-gradient(ellipse at 30% 40%,#2a2f6b 0%,#12163a 55%,#080a20 100%)}
+[hidden]{display:none!important}
+kbd{background:#ffffff22;border:1px solid #fff5;border-radius:6px;padding:.05em .5em}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#080a20ee;backdrop-filter:blur(6px)}
+#intro.gone{display:none}
+.intro-box{text-align:center;max-width:34rem;padding:2rem}
+.intro-ball{font-size:5rem;animation:bob 2s ease-in-out infinite}
+.intro-box h1{margin:.2rem 0;font-size:2.4rem}
+#intro-go{font:inherit;font-size:1.3rem;padding:.8rem 1.8rem;border-radius:999px;border:0;background:linear-gradient(#ffd43b,#f08c00);color:#3b2a00;font-weight:800;cursor:pointer;box-shadow:0 6px 24px #f08c0066}
+.hint{color:#9aa3d6;font-size:.9rem}
+@keyframes bob{50%{transform:translateY(-10px) rotate(8deg)}}
+
+/* layout */
+#app{height:100%;display:grid;grid-template-columns:minmax(260px,34%) 1fr minmax(240px,22%);grid-template-rows:auto 1fr auto;grid-template-areas:"h h h" "d s r" "f f f";gap:.6rem 1rem;padding:.8rem 1.2rem}
+header{grid-area:h;display:flex;align-items:center;gap:1.5rem}
+#title{font-size:1.6rem;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 12px #000a}
+#progress{position:relative;flex:1;height:1.4rem;background:#ffffff1a;border-radius:999px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#4dabf7,#845ef7);transition:width .6s}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700}
+#drum-col{grid-area:d;min-height:0;position:relative}
+#drum{width:100%;height:100%;display:block}
+#stage{grid-area:s;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;perspective:1200px}
+#registry{grid-area:r;min-height:0;display:flex;flex-direction:column;background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:.8rem;overflow:hidden}
+#registry h2{margin:0 0 .3rem;font-size:1.05rem;color:#ffd43b}
+.chk{font-size:.85rem;color:#b8c0ee;display:flex;gap:.4rem;align-items:center}
+#reg-top{height:1px}
+#list{margin:.5rem 0 0;padding:0;list-style:none;overflow:auto;flex:1;scrollbar-width:thin}
+#list li{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem .3rem;border-bottom:1px solid #ffffff18;font-size:.95rem}
+#list li.new{animation:slidein .5s cubic-bezier(.2,1.2,.4,1)}
+#list .n{flex:none;min-width:2.1rem;height:2.1rem;border-radius:999px;background:radial-gradient(circle at 30% 30%,#fff,#ffd43b 40%,#f08c00);color:#3b2a00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+#list .t{flex:1;min-width:0;overflow-wrap:anywhere}
+#list .s{color:#69db7c;margin-top:.15rem;display:none}
+#registry.showsol #list .s{display:block}
+@keyframes slidein{from{transform:translateY(-30px) scale(.8);opacity:0;background:#ffd43b55}to{transform:none;opacity:1}}
+
+/* tarjeta del problema */
+#card{width:min(100%,60rem);background:linear-gradient(#ffffff,#eef2ff);color:#12163a;border-radius:28px;padding:2.4rem 2rem 2rem;box-shadow:0 20px 60px #000a,0 0 0 4px #ffd43b;text-align:center;position:relative;display:flex;flex-direction:column;gap:1.4rem;align-items:center}
+#card .badge{position:absolute;top:-1.6rem;left:50%;transform:translateX(-50%);min-width:6.5rem;height:3.4rem;padding:0 1.4rem;border-radius:999px;background:radial-gradient(circle at 30% 30%,#fff,#ffd43b 40%,#f08c00);color:#3b2a00;font-size:1.8rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px #0008}
+#enun{font-size:calc(clamp(1.6rem,3.6vw,3.6rem) * var(--pf));line-height:1.35}
+#card .sol{font-size:calc(clamp(1.6rem,3.6vw,3.6rem) * var(--pf));color:#2b8a3e;background:#d3f9d8;border-radius:16px;padding:.4rem 1.4rem}
+#card.pop{animation:cardpop .7s cubic-bezier(.2,1.3,.35,1)}
+@keyframes cardpop{from{transform:scale(.15) rotate(-8deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+#waiting,#end,#spinning{font-size:calc(1.6rem * var(--pf));color:#b8c0ee;text-align:center}
+#spinning{font-size:calc(2.4rem * var(--pf));color:#ffd43b;font-weight:800;text-shadow:0 0 24px #f08c00aa}
+.dots::after{content:"";animation:dots 1s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#end{color:#ffd43b;font-weight:800}
+
+/* bola DOM que vuela */
+.flyball{position:fixed;z-index:40;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#3b2a00;background:radial-gradient(circle at 30% 30%,#fff,#ffd43b 40%,#f08c00);box-shadow:0 8px 24px #000a;pointer-events:none}
+
+footer{grid-area:f;display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;align-items:center}
+footer button{font:inherit;padding:.55rem 1rem;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#eef1ff;cursor:pointer}
+footer button:hover:not(:disabled){background:#ffffff2a}
+footer button:disabled{opacity:.4;cursor:not-allowed}
+footer small{opacity:.7}
+footer .main{font-size:1.4rem;font-weight:800;padding:.7rem 2rem;background:linear-gradient(#ffd43b,#f08c00);color:#3b2a00;border:0;box-shadow:0 6px 24px #f08c0055}
+footer .main:hover:not(:disabled){background:linear-gradient(#ffe066,#f59f00)}
+
+@media (max-width:900px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 42vh auto auto auto;grid-template-areas:"h" "d" "s" "r" "f";overflow:auto}
+  body{overflow:auto}
+  #registry{max-height:30vh}
+}
+@media (prefers-reduced-motion:reduce){#card.pop,#list li.new,.intro-ball{animation-duration:.01s}}

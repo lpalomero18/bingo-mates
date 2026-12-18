@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bombo — Bingo de Mates</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/bombo.css">
+</head>
+<body>
+<div id="intro">
+  <div class="intro-box">
+    <div class="intro-ball">🎱</div>
+    <h1 id="intro-title">Bingo</h1>
+    <p id="intro-sub"></p>
+    <button id="intro-go">▶ Empezar (pantalla completa)</button>
+    <p class="hint">Espacio = sacar · R = solución · U = deshacer · M = sonido · F = pantalla completa</p>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div id="title">Bingo</div>
+    <div id="progress"><div id="bar"></div><span id="count"></span></div>
+  </header>
+
+  <section id="drum-col">
+    <canvas id="drum"></canvas>
+  </section>
+
+  <section id="stage">
+    <div id="waiting">Pulsa <kbd>ESPACIO</kbd> para sacar el primer problema</div>
+    <div id="spinning" hidden>Girando<span class="dots"></span></div>
+    <article id="card" hidden>
+      <div class="badge" id="badge">Nº 1</div>
+      <div id="enun"></div>
+      <div id="sol" class="sol" hidden></div>
+    </article>
+    <div id="end" hidden>🏁 Se acabaron los problemas del bombo</div>
+  </section>
+
+  <aside id="registry">
+    <h2>Problemas ya salidos</h2>
+    <label class="chk"><input type="checkbox" id="reg-sol"> ver soluciones</label>
+    <div id="reg-top"></div>
+    <ol id="list" reversed></ol>
+  </aside>
+
+  <footer>
+    <button id="b-draw" class="main">🎱 SACAR <small>(espacio)</small></button>
+    <button id="b-reveal">👁 Solución <small>(R)</small></button>
+    <button id="b-undo">↩ Deshacer <small>(U)</small></button>
+    <button id="b-sound">🔊</button>
+    <button id="b-minus">A−</button><button id="b-plus">A+</button>
+    <button id="b-fs">⛶</button>
+    <button id="b-close">✕ Cerrar</button>
+  </footer>
+</div>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/bombo.js"></script>
+</body>
+</html>
