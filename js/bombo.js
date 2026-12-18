@@ -23,8 +23,13 @@ const probAt = k => by[g.order[k - 1]];
 function tex(el) { renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); return el; }
 
 /* ---------- audio (todo sintetizado) ---------- */
-let AC = null, muted = false;
-function ensureAudio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); }
+let AC = null, muted = false, OUT = null;
+function ensureAudio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && !OUT) { OUT = AC.createGain(); OUT.gain.value = 1.0; const c = AC.createDynamicsCompressor(); OUT.connect(c); c.connect(AC.destination); }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+const dest = () => OUT || AC.destination;
 function noiseBuf(sec, decay) {
   const len = Math.floor(AC.sampleRate * sec), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * decay)); return b;
@@ -34,24 +39,24 @@ function drumroll(durMs) {
   let t = 0;
   while (t < dur) {
     const p = t / dur, s = AC.createBufferSource(); s.buffer = hit;
-    const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 900; f.Q.value = 0.7;
-    const v = AC.createGain(); v.gain.value = (0.18 + 0.55 * p * p) * (0.8 + Math.random() * 0.4);
-    s.connect(f); f.connect(v); v.connect(AC.destination); s.start(t0 + t);
+    const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 900; f.Q.value = 0.35;
+    const v = AC.createGain(); v.gain.value = (0.6 + 1.4 * p * p) * (0.8 + Math.random() * 0.4);
+    s.connect(f); f.connect(v); v.connect(dest()); s.start(t0 + t);
     t += 1 / (13 + 30 * p);
   }
   const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + dur);
-  og.gain.setValueAtTime(0.0001, t0); og.gain.linearRampToValueAtTime(0.28, t0 + dur * 0.9); og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.12);
-  o.connect(og); og.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.15);
+  og.gain.setValueAtTime(0.0001, t0); og.gain.linearRampToValueAtTime(0.7, t0 + dur * 0.9); og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.12);
+  o.connect(og); og.connect(dest()); o.start(t0); o.stop(t0 + dur + 0.15);
   setTimeout(crash, durMs);
 }
 function crash() {
   if (!AC || muted) return; const t = AC.currentTime;
   const s = AC.createBufferSource(); s.buffer = noiseBuf(1.0, 0.3);
   const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3500;
-  const v = AC.createGain(); v.gain.value = 0.35; s.connect(f); f.connect(v); v.connect(AC.destination); s.start(t);
+  const v = AC.createGain(); v.gain.value = 0.6; s.connect(f); f.connect(v); v.connect(dest()); s.start(t);
   [659, 880, 1319].forEach((fr, i) => { const o = AC.createOscillator(), og = AC.createGain(); o.type = 'triangle'; o.frequency.value = fr;
     og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.14, t + 0.02); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 + i * 0.1);
-    o.connect(og); og.connect(AC.destination); o.start(t + i * 0.04); o.stop(t + 1.2); });
+    o.connect(og); og.connect(dest()); o.start(t + i * 0.04); o.stop(t + 1.2); });
 }
 
 /* ---------- el bombo (canvas) ---------- */
@@ -239,7 +244,7 @@ function undo() {
   if (busy || !g.drawn) return; g.drawn--; persist(); renderAll();
 }
 function reveal() { if (busy || !shown) return; revealed = !revealed; $('#sol').hidden = !revealed; updateHud(); }
-function toggleSound() { muted = !muted; $('#b-sound').textContent = muted ? '🔇' : '🔊'; }
+function toggleSound() { muted = !muted; $('#b-sound').textContent = muted ? '🔇' : '🔊'; if (!muted) { ensureAudio(); drumroll(700); } }
 function fs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); }
 
 /* ---------- arranque ---------- */
@@ -249,7 +254,7 @@ function start() {
   }
   $('#intro-title').textContent = g.titulo || 'Bingo'; $('#intro-sub').textContent = `Partida ${g.seed} · ${N} problemas en el bombo` + (g.drawn ? ` · ya han salido ${g.drawn}` : '');
   resize(); renderAll();
-  $('#intro-go').onclick = () => { ensureAudio(); fs(); $('#intro').classList.add('gone'); setTimeout(resize, 400); };
+  $('#intro-go').onclick = () => { ensureAudio(); drumroll(600); fs(); $('#intro').classList.add('gone'); setTimeout(resize, 400); };
   $('#b-draw').onclick = draw; $('#b-undo').onclick = undo; $('#b-reveal').onclick = reveal; $('#b-sound').onclick = toggleSound;
   $('#b-plus').onclick = () => setZoom(zoom + 0.15); $('#b-minus').onclick = () => setZoom(zoom - 0.15); $('#b-fs').onclick = fs;
   $('#b-close').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(() => { location.href = 'index.html'; }, 150); };

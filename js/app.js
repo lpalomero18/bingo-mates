@@ -245,7 +245,7 @@ $('#z-minus').onclick = () => { S.zoom = Math.max(0, S.zoom - 1); renderBombo();
 $('#hist-sol').onchange = renderBombo;
 $('#btn-print-key').onclick = () => printArea('key');
 $('#btn-open-bombo').onclick = () => {
-  const url = 'bombo.html?v=3';
+  const url = 'bombo.html?v=4';
   let w = null;
   try { w = window.open(url, 'bingoBombo', `popup,width=${screen.availWidth},height=${screen.availHeight},left=0,top=0`); } catch (e) { w = null; }
   if (!w) { try { w = window.open(url, '_blank'); } catch (e) { w = null; } }
