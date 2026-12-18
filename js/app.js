@@ -245,8 +245,12 @@ $('#z-minus').onclick = () => { S.zoom = Math.max(0, S.zoom - 1); renderBombo();
 $('#hist-sol').onchange = renderBombo;
 $('#btn-print-key').onclick = () => printArea('key');
 $('#btn-open-bombo').onclick = () => {
-  const w = window.open('bombo.html', 'bingoBombo', `popup,width=${screen.availWidth},height=${screen.availHeight},left=0,top=0`);
-  if (!w) alert('El navegador ha bloqueado la ventana emergente. Permítela para este sitio y vuelve a pulsar.');
+  const url = 'bombo.html?v=3';
+  let w = null;
+  try { w = window.open(url, 'bingoBombo', `popup,width=${screen.availWidth},height=${screen.availHeight},left=0,top=0`); } catch (e) { w = null; }
+  if (!w) { try { w = window.open(url, '_blank'); } catch (e) { w = null; } }
+  if (!w) { saveGame(); location.href = url; } // último recurso: misma pestaña (la partida va por localStorage)
+  else { try { w.focus(); } catch (e) { /* nada */ } }
 };
 // La ventana del bombo animado comparte la partida con esta página
 window.BingoHost = { getGame: () => S.game, save: () => saveGame(), refresh: () => { S.revealed = false; if ($('#tab-bombo').classList.contains('on')) renderBombo(); } };

@@ -252,7 +252,7 @@ function start() {
   $('#intro-go').onclick = () => { ensureAudio(); fs(); $('#intro').classList.add('gone'); setTimeout(resize, 400); };
   $('#b-draw').onclick = draw; $('#b-undo').onclick = undo; $('#b-reveal').onclick = reveal; $('#b-sound').onclick = toggleSound;
   $('#b-plus').onclick = () => setZoom(zoom + 0.15); $('#b-minus').onclick = () => setZoom(zoom - 0.15); $('#b-fs').onclick = fs;
-  $('#b-close').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); window.close(); };
+  $('#b-close').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(() => { location.href = 'index.html'; }, 150); };
   $('#reg-sol').onchange = e => $('#registry').classList.toggle('showsol', e.target.checked);
   document.addEventListener('keydown', e => {
     if ($('#intro:not(.gone)')) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); $('#intro-go').click(); } return; }
