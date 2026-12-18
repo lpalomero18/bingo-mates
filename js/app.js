@@ -169,6 +169,8 @@ function cardEl(g, ids, k, byId) {
   });
   card.append(h, grid); return card;
 }
+/* Cada problema tiene un número fijo en la partida (su posición en el banco filtrado). El bombo saca bolas con esos números en orden aleatorio. */
+const numOf = (g, id) => g.problemas.findIndex(p => p.id === id) + 1;
 const byIdOf = g => Object.fromEntries(g.problemas.map(p => [p.id, p]));
 function renderCards() {
   const area = $('#cards-area'); area.innerHTML = '';
@@ -212,7 +214,7 @@ function renderBombo() {
   if (g.drawn === 0) cur.innerHTML = '<p class="muted">Pulsa «Sacar problema» para empezar.</p>';
   else {
     const p = by[g.order[g.drawn - 1]];
-    const ball = document.createElement('div'); ball.className = 'ball'; ball.textContent = 'Nº ' + g.drawn;
+    const ball = document.createElement('div'); ball.className = 'ball'; ball.textContent = 'Nº ' + numOf(g, g.order[g.drawn - 1]);
     cur.append(ball, mathEl('div', p.enunciado, 'enun'));
     if (S.revealed) cur.append(mathEl('div', p.solucion, 'sol'));
   }
@@ -220,16 +222,16 @@ function renderBombo() {
   $('#btn-reveal').textContent = S.revealed ? '🙈 Ocultar solución' : '👁 Mostrar solución';
   const showSol = $('#hist-sol').checked, hist = $('#history'); hist.innerHTML = '';
   for (let i = g.drawn; i >= 1; i--) {
-    const p = by[g.order[i - 1]], li = document.createElement('li'); li.value = i;
-    li.append(mathEl('span', p.enunciado)); if (showSol) li.append(mathEl('span', p.solucion, 'hs')); hist.append(li);
+    const p = by[g.order[i - 1]], li = document.createElement('li');
+    const hn = document.createElement('b'); hn.className = 'hn'; hn.textContent = 'Nº ' + numOf(g, p.id); li.append(hn, mathEl('span', p.enunciado)); if (showSol) li.append(mathEl('span', p.solucion, 'hs')); hist.append(li);
   }
   renderKey();
 }
 function renderKey() {
   const g = S.game, by = byIdOf(g), k = $('#key-area');
-  k.innerHTML = `<h2>${g.titulo} — clave del profesor (partida ${g.seed})</h2><table><thead><tr><th>Nº</th><th>Enunciado</th><th>Solución</th></tr></thead><tbody></tbody></table>`;
+  k.innerHTML = `<h2>${g.titulo} — clave del profesor (partida ${g.seed})</h2><table><thead><tr><th>Salida</th><th>Nº bola</th><th>Enunciado</th><th>Solución</th></tr></thead><tbody></tbody></table>`;
   const tb = $('tbody', k);
-  g.order.forEach((id, i) => { const tr = tb.insertRow(); tr.insertCell().textContent = i + 1; tr.insertCell().textContent = by[id].enunciado; tr.insertCell().textContent = by[id].solucion; tex(tr); });
+  g.order.forEach((id, i) => { const tr = tb.insertRow(); tr.insertCell().textContent = i + 1; tr.insertCell().textContent = numOf(g, id); tr.insertCell().textContent = by[id].enunciado; tr.insertCell().textContent = by[id].solucion; tex(tr); });
 }
 function draw() { const g = S.game; if (!g || g.drawn >= g.order.length) return; g.drawn++; S.revealed = false; saveGame(); renderBombo(); }
 $('#btn-draw').onclick = draw;
@@ -245,7 +247,7 @@ $('#z-minus').onclick = () => { S.zoom = Math.max(0, S.zoom - 1); renderBombo();
 $('#hist-sol').onchange = renderBombo;
 $('#btn-print-key').onclick = () => printArea('key');
 $('#btn-open-bombo').onclick = () => {
-  const url = 'bombo.html?v=4';
+  const url = 'bombo.html?v=5';
   let w = null;
   try { w = window.open(url, 'bingoBombo', `popup,width=${screen.availWidth},height=${screen.availHeight},left=0,top=0`); } catch (e) { w = null; }
   if (!w) { try { w = window.open(url, '_blank'); } catch (e) { w = null; } }
@@ -285,7 +287,7 @@ function check() {
       const id = ids[r * g.cols + q], n = pos.get(id), cell = document.createElement('div');
       cell.className = 'cell ccell ' + (n ? 'hit' : 'miss');
       const s = mathEl('div', by[id].solucion, 'sol'); s.style.setProperty('--w', emWidth(by[id].solucion).toFixed(2));
-      const b = document.createElement('div'); b.className = 'ball'; b.textContent = n ? `salió: nº ${n}` : 'aún no ha salido';
+      const b = document.createElement('div'); b.className = 'ball'; b.textContent = n ? `Nº ${numOf(g, id)} · salió (${n}.º)` : `Nº ${numOf(g, id)} · aún no ha salido`;
       cell.append(s, b); grid.append(cell); if (n) hits++; else full = false;
     }
     rowFull.push(full);

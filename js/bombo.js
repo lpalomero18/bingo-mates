@@ -19,6 +19,8 @@ function persist() {
 const by = {}; if (g) g.problemas.forEach(p => { by[p.id] = p; });
 const N = g ? g.order.length : 0;
 const probAt = k => by[g.order[k - 1]];
+const numOf = id => g.problemas.findIndex(p => p.id === id) + 1;   // nº fijo del problema = nº de la bola
+const numAt = k => numOf(g.order[k - 1]);
 
 function tex(el) { renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); return el; }
 
@@ -78,7 +80,8 @@ function newBall(n, top) {
 }
 function syncBalls(target) {
   const used = new Set(balls.map(b => b.n));
-  const pickLabel = () => { for (let i = 0; i < 200; i++) { const n = (g ? g.drawn : 0) + 1 + Math.floor(Math.random() * Math.max(1, N - (g ? g.drawn : 0))); if (!used.has(n)) { used.add(n); return n; } } return 0; };
+  const left = g ? g.order.slice(Math.max(0, g.drawn - (busy ? 1 : 0))).map(numOf) : [];
+  const pickLabel = () => { const free = left.filter(n => !used.has(n)); const n = free.length ? free[Math.floor(Math.random() * free.length)] : 0; used.add(n); return n; };
   while (balls.filter(b => !b.exit).length < target) balls.push(newBall(pickLabel(), balls.length > 0));
   while (balls.filter(b => !b.exit).length > target) { const i = balls.findIndex(b => !b.exit); balls.splice(i, 1); }
 }
@@ -181,13 +184,13 @@ function updateHud() {
   $('#waiting').hidden = !(g.drawn === 0 && !busy);
 }
 function fillCard(k) {
-  const p = probAt(k); $('#badge').textContent = 'Nº ' + k;
+  const p = probAt(k); $('#badge').textContent = 'Nº ' + numAt(k);
   const e = $('#enun'); e.textContent = p.enunciado; tex(e);
   const s = $('#sol'); s.textContent = p.solucion; tex(s); s.hidden = !revealed;
 }
 function listItem(k, isNew) {
-  const p = probAt(k), li = document.createElement('li'); if (isNew) li.className = 'new'; li.value = k;
-  const n = document.createElement('span'); n.className = 'n'; n.textContent = k;
+  const p = probAt(k), li = document.createElement('li'); if (isNew) li.className = 'new'; 
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = numAt(k);
   const t = document.createElement('div'); t.className = 't';
   const a = document.createElement('div'); a.textContent = p.enunciado; const s = document.createElement('div'); s.className = 's'; s.textContent = p.solucion;
   t.append(a, s); li.append(n, t); tex(li); return li;
@@ -210,7 +213,7 @@ async function sendCardToRegistry() {
 function flyBall(k, from) {
   return new Promise(res => {
     const r = cv.getBoundingClientRect(), size = br * 2.1, st = $('#stage').getBoundingClientRect();
-    const el = document.createElement('div'); el.className = 'flyball'; el.textContent = k; el.style.fontSize = size * 0.5 + 'px';
+    const el = document.createElement('div'); el.className = 'flyball'; el.textContent = numAt(k); el.style.fontSize = size * 0.5 + 'px';
     el.style.width = el.style.height = size + 'px'; el.style.left = (r.left + from.x - size / 2) + 'px'; el.style.top = (r.top + from.y - size / 2) + 'px';
     document.body.append(el);
     const tx = st.left + st.width / 2 - (r.left + from.x), ty = st.top + st.height * 0.38 - (r.top + from.y), bigS = Math.max(2.5, Math.min(5, st.width / size / 5));
@@ -233,7 +236,7 @@ async function draw() {
   // elegir una bola, rotularla y sacarla por el tubo
   const cand = balls.filter(b => !b.exit); let b = cand.sort((a, c) => (c.x + c.y) - (a.x + a.y))[0];
   if (!b) { b = newBall(k, false); balls.push(b); }
-  b.n = k; const from = await new Promise(resolve => { b.exit = { t: 0, d1: REDUCED ? 0.01 : 0.45, d2: REDUCED ? 0.01 : 0.4, fx: b.x, fy: b.y, resolve }; });
+  const num = numAt(k), other = balls.find(o => o !== b && o.n === num); if (other) other.n = b.n; b.n = num; const from = await new Promise(resolve => { b.exit = { t: 0, d1: REDUCED ? 0.01 : 0.45, d2: REDUCED ? 0.01 : 0.4, fx: b.x, fy: b.y, resolve }; });
   balls.splice(balls.indexOf(b), 1); syncBalls(Math.min(MAXBALLS, N - g.drawn));
   await flyBall(k, from);
   $('#spinning').hidden = true; revealed = false; fillCard(k); card.hidden = false; shown = k;

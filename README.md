@@ -6,6 +6,7 @@ Bingo para clase de Matemáticas, todo en el navegador (sin servidor ni instalac
 - **Generador de cartones**: tamaño configurable (filas × columnas), nº de cartones, 1/2/4 por hoja A4, con hueco bajo cada solución para que el alumno anote el nº del problema. Imprimir o guardar PDF desde el navegador.
 - **Bombo virtual**: saca los problemas al azar **sin repetir**, con solución oculta/visible y deshacer.
 - **Bombo animado en ventana nueva** (`bombo.html`, botón «Abrir bombo animado» en la pestaña Bombo): pantalla completa, bombo girando con redoble de tambores, la bola sale por el tubo y el problema aparece en grande; al sacar otro, el anterior viaja al registro. Teclas: espacio = sacar, R = solución, U = deshacer, M = sonido, F = pantalla completa, +/− = tamaño. Si el navegador bloquea ventanas emergentes, permítelas para el sitio.
+- **Números de bola**: cada problema tiene un número fijo en la partida (su posición en el banco seleccionado) y las bolas salen con esos números en orden aleatorio, como en un bingo real. El alumno anota en el hueco de su cartón el número de la bola del problema que ha resuelto.
 - **Comprobador**: introduces el nº de cartón y dice si hay línea o bingo, enseñando el nº con que salió cada solución.
 - **Hoja del profesor** con la clave completa en el orden del bombo. La partida se guarda sola en el navegador y se puede exportar/importar.
 

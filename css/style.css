@@ -45,8 +45,9 @@ th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem;text-align:left;v
 .current .enun{font-size:var(--cfs)}
 .current .sol{font-size:var(--cfs);color:var(--ok);background:var(--okbg);border-radius:10px;padding:.3rem 1.2rem}
 @keyframes pop{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
-#history{padding-left:2.4rem;max-height:340px;overflow:auto}
+#history{list-style:none;padding-left:0;max-height:340px;overflow:auto}
 #history li{padding:.15rem 0}
+#history .hn{display:inline-block;min-width:3.6rem;color:#b8860b}
 #history .hs{color:var(--ok);margin-left:.6rem}
 .zoom{margin-left:auto}
 .zoom button{padding:.25rem .6rem}
@@ -63,7 +64,7 @@ th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem;text-align:left;v
 
 /* ---- clave profesor ---- */
 #key-area{display:none}
-#key-area table td:first-child{font-weight:700}
+#key-area table td:nth-child(2){font-weight:700}
 
 /* ---- impresión ---- */
 @media print{
